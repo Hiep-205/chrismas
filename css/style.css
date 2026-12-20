@@ -29,11 +29,13 @@ body {
   padding: 0;
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background: radial-gradient(circle at 50% 35%, var(--bg-radial) 0%, var(--bg-deep) 72%, #02040a 100%);
   color: var(--text-main);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
   user-select: none;
   touch-action: none;
 }
@@ -329,29 +331,52 @@ body {
   font-weight: 500;
 }
 
-/* ==================== BOTTOM DOCK ==================== */
-.bottom-dock {
+/* ==================== BOTTOM DOCK & THEME DOCK ==================== */
+.dock-shell {
   position: fixed;
-  bottom: 22px;
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: max(22px, env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
   z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 14px;
+  pointer-events: none;
+  transition: opacity 600ms ease, transform 600ms ease;
+}
+
+.dock-shell.ui-hidden {
+  transform: translateY(16px);
+}
+
+.bottom-dock {
+  pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
-  max-width: calc(100vw - 24px);
   border-radius: var(--radius-pill);
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: opacity 600ms ease, transform 600ms ease;
 }
 
-.bottom-dock.ui-hidden {
-  transform: translate(-50%, 16px);
+.theme-dock {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .dock-group {
@@ -370,6 +395,7 @@ body {
 .dock-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
   padding: 8px 14px;
   border-radius: var(--radius-pill);
@@ -409,21 +435,15 @@ body {
   box-shadow: 0 0 10px var(--gold-300);
 }
 
-.theme-swatches {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 6px;
-}
-
 .swatch {
-  width: 20px;
-  height: 20px;
+  width: 21px;
+  height: 21px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.25);
   background: linear-gradient(135deg, var(--sw1) 0%, var(--sw2) 100%);
   cursor: pointer;
   padding: 0;
+  flex-shrink: 0;
   transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
 }
 
@@ -433,8 +453,12 @@ body {
 
 .swatch.active {
   border-color: #ffffff;
-  transform: scale(1.16);
+  transform: scale(1.18);
   box-shadow: 0 0 12px var(--sw1);
+}
+
+.sheet-handle {
+  display: none;
 }
 
 /* ==================== WEBCAM HAND TRACKING PANEL ==================== */
@@ -805,16 +829,19 @@ body {
 /* Toast */
 .toast {
   position: fixed;
-  top: 84px;
+  top: max(84px, calc(env(safe-area-inset-top) + 64px));
   left: 50%;
   transform: translate(-50%, -12px);
   z-index: 60;
+  max-width: calc(100vw - 32px);
+  text-align: center;
   padding: 10px 18px;
   border-radius: var(--radius-pill);
   background: rgba(14, 21, 40, 0.9);
   border: 1px solid var(--glass-border-strong);
   color: var(--gold-100);
   font-size: 13px;
+  line-height: 1.4;
   backdrop-filter: blur(12px);
   opacity: 0;
   pointer-events: none;
@@ -827,45 +854,280 @@ body {
   transform: translate(-50%, 0);
 }
 
-/* ==================== RESPONSIVE ==================== */
-@media (max-width: 820px) {
+/* ==================== MOBILE DEDICATED UI (<= 768px) ==================== */
+@media (max-width: 768px) {
   .top-bar {
-    padding: 16px 16px;
+    padding: max(14px, env(safe-area-inset-top)) 14px 10px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .eyebrow-tag {
+    font-size: 9px;
+    letter-spacing: 0.16em;
+  }
+
+  .main-heading {
+    font-size: 1.24rem;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .top-actions {
+    gap: 6px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
   }
 
   .pill-text {
     display: none;
   }
 
+  .pill-text.mobile-keep {
+    display: inline;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
   .icon-pill {
-    padding: 10px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 9px;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  .icon-pill.accent-pill {
+    padding: 0 11px;
+    gap: 5px;
+  }
+
+  /* Thanh điều khiển 2 hàng thân thiện ngón cái (không bị ẩn nút hay cuộn ngang) */
+  .dock-shell {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    padding: 0 12px;
   }
 
   .bottom-dock {
-    bottom: 14px;
-    padding: 7px 10px;
-    gap: 6px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    border-radius: 20px;
+    width: 100%;
+    max-width: 400px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    padding: 8px;
+    border-radius: 22px;
+    background: rgba(10, 15, 30, 0.72);
   }
 
-  .bottom-dock::-webkit-scrollbar {
+  .dock-divider {
     display: none;
   }
 
-  .dock-btn {
-    padding: 7px 10px;
-    font-size: 12px;
+  .dock-modes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 3px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.06);
   }
 
-  .webcam-panel {
+  .dock-modes .dock-btn {
+    padding: 8px 6px;
+    font-size: 12.5px;
+    border-radius: 13px;
+    min-height: 36px;
+  }
+
+  .dock-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .dock-actions .dock-btn {
+    padding: 8px 6px;
+    font-size: 12px;
+    border-radius: 13px;
+    min-height: 38px;
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+  }
+
+  .dock-actions .dock-btn:active {
+    transform: scale(0.96);
+    background: rgba(243, 208, 120, 0.16);
+  }
+
+  /* Thanh chọn 4 tông màu ánh sáng nổi dọc ở cạnh phải kiểu TikTok/Stories */
+  .theme-dock {
+    position: fixed;
     right: 12px;
-    top: 72px;
-    width: 175px;
+    top: 44%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    gap: 11px;
+    padding: 10px 8px;
+    border-radius: 999px;
+    background: rgba(10, 15, 30, 0.68);
+    transition: opacity 600ms ease, transform 600ms ease;
+  }
+
+  .dock-shell.ui-hidden .theme-dock {
+    opacity: 0;
+    transform: translate(12px, -50%);
+  }
+
+  .swatch {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Intro Card gọn đẹp trên màn hình điện thoại */
+  .intro-overlay {
+    padding: 18px;
   }
 
   .intro-card {
     padding: 32px 22px 26px;
+    border-radius: 24px;
+  }
+
+  .intro-title {
+    font-size: 1.95rem;
+  }
+
+  .intro-subtitle {
+    font-size: 13.5px;
+    margin-bottom: 24px;
+  }
+
+  .btn-primary-gold {
+    width: 100%;
+    padding: 14px 22px;
+  }
+
+  /* Khung camera AI gọn bên trái trên mobile để không đè thanh màu bên phải */
+  .webcam-panel {
+    right: auto;
+    left: 12px;
+    top: max(68px, calc(env(safe-area-inset-top) + 56px));
+    width: 148px;
+    border-radius: 14px;
+  }
+
+  .webcam-header {
+    padding: 7px 9px;
+    font-size: 10.5px;
+  }
+
+  .gesture-legend {
+    font-size: 9.5px;
+    padding: 6px 8px;
+  }
+
+  /* Thiệp lời chúc trên mobile */
+  .modal-backdrop {
+    padding: 14px;
+  }
+
+  .wish-card-box {
+    padding: 32px 22px 24px;
+    border-radius: 22px;
+  }
+
+  .wish-headline {
+    font-size: 1.85rem;
+    margin-bottom: 14px;
+  }
+
+  .wish-body {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .wish-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Modal Gửi bạn bè dạng Bottom Sheet chuẩn App Mobile */
+  #share-modal {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  #share-modal .share-box {
+    max-width: 100%;
+    max-height: 88dvh;
+    border-radius: 26px 26px 0 0;
+    border-bottom: none;
+    padding: 14px 20px max(24px, env(safe-area-inset-bottom));
+    transform: translateY(100%);
+    opacity: 1;
+    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #share-modal.is-open .share-box {
+    transform: translateY(0);
+  }
+
+  #share-modal.is-closing .share-box {
+    transform: translateY(100%);
+    transition: transform 280ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .sheet-handle {
+    display: block;
+    width: 42px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.22);
+    margin: 0 auto 14px;
+  }
+
+  /* Chống iOS Safari tự động zoom khi chạm vào ô nhập liệu */
+  .form-row input,
+  .form-row textarea,
+  .form-row select {
+    font-size: 16px;
+    padding: 11px 13px;
+  }
+
+  .share-link-result {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .share-link-result .btn-primary-gold.small {
+    width: 100%;
+    padding: 12px 18px;
+    font-size: 14px;
+  }
+
+  .share-footer-actions {
+    justify-content: stretch;
+  }
+
+  .share-footer-actions button {
+    flex: 1;
+  }
+}
+
+/* Tinh chỉnh thêm cho điện thoại màn hình rất nhỏ (<= 360px) */
+@media (max-width: 360px) {
+  .main-heading {
+    font-size: 1.2rem;
+  }
+
+  .dock-btn {
+    font-size: 11.5px !important;
+    gap: 4px;
+  }
+
+  .dock-dot {
+    display: none;
   }
 }

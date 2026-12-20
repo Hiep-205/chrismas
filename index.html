@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Giáng Sinh An Lành — Cây Thông Noel 3D Tương Tác</title>
   <meta name="description" content="Cây thông Noel 3D lấp lánh với hàng nghìn hạt ánh sáng, hiệu ứng biến hình ngân hà, pháo hoa, nhạc hộp Giáng sinh và thiệp chúc cá nhân hóa để gửi tặng bạn bè." />
   <meta property="og:title" content="🎄 Món Quà Giáng Sinh Dành Riêng Cho Bạn" />
@@ -84,7 +84,7 @@
 
       <button id="btn-share-open" class="icon-pill accent-pill" type="button" title="Tạo link cá nhân hóa gửi tặng bạn bè" aria-label="Gửi tặng bạn bè">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-        <span class="pill-text">Gửi bạn bè</span>
+        <span class="pill-text mobile-keep">Gửi bạn bè</span>
       </button>
     </div>
   </header>
@@ -111,55 +111,55 @@
   <!-- Thông báo nổi ngắn gọn (Toast) -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Thanh điều khiển chính phía dưới (Bottom Dock) -->
-  <nav id="bottom-dock" class="bottom-dock ui-hidden" aria-label="Điều khiển hiệu ứng cây thông">
-    <!-- Chọn trạng thái biến hình (Morphing) -->
-    <div class="dock-group" role="group" aria-label="Hình dạng 3D">
-      <button class="dock-btn active" data-mode="tree" type="button" title="Hội tụ thành Cây thông Noel">
-        <span class="dock-dot"></span>
-        <span>Cây thông</span>
-      </button>
-      <button class="dock-btn" data-mode="galaxy" type="button" title="Bung tỏa thành Dải ngân hà">
-        <span class="dock-dot"></span>
-        <span>Ngân hà</span>
-      </button>
-      <button class="dock-btn" data-mode="heart" type="button" title="Biến hình thành Trái tim 3D">
-        <span class="dock-dot"></span>
-        <span>Trái tim</span>
-      </button>
-    </div>
+  <!-- Cụm điều khiển chính phía dưới + thanh màu (Desktop: 1 dải ngang | Mobile: 2 hàng + thanh màu dọc bên phải) -->
+  <div id="dock-shell" class="dock-shell ui-hidden">
+    <nav id="bottom-dock" class="bottom-dock" aria-label="Điều khiển hiệu ứng cây thông">
+      <!-- Chọn trạng thái biến hình (Morphing) -->
+      <div class="dock-group dock-modes" role="group" aria-label="Hình dạng 3D">
+        <button class="dock-btn active" data-mode="tree" type="button" title="Hội tụ thành Cây thông Noel">
+          <span class="dock-dot"></span>
+          <span>Cây thông</span>
+        </button>
+        <button class="dock-btn" data-mode="galaxy" type="button" title="Bung tỏa thành Dải ngân hà">
+          <span class="dock-dot"></span>
+          <span>Ngân hà</span>
+        </button>
+        <button class="dock-btn" data-mode="heart" type="button" title="Biến hình thành Trái tim 3D">
+          <span class="dock-dot"></span>
+          <span>Trái tim</span>
+        </button>
+      </div>
 
-    <div class="dock-divider" aria-hidden="true"></div>
+      <div class="dock-divider" aria-hidden="true"></div>
 
-    <!-- Hiệu ứng & tương tác -->
-    <div class="dock-group">
-      <button id="btn-firework" class="dock-btn" type="button" title="Bắn loạt pháo hoa rực rỡ">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
-        <span>Pháo hoa</span>
-      </button>
+      <!-- Hiệu ứng & tương tác -->
+      <div class="dock-group dock-actions">
+        <button id="btn-firework" class="dock-btn" type="button" title="Bắn loạt pháo hoa rực rỡ">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+          <span>Pháo hoa</span>
+        </button>
 
-      <button id="btn-card-modal" class="dock-btn" type="button" title="Đọc thiệp chúc Giáng sinh">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-        <span>Lời chúc</span>
-      </button>
+        <button id="btn-card-modal" class="dock-btn" type="button" title="Đọc thiệp chúc Giáng sinh">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span>Lời chúc</span>
+        </button>
 
-      <label class="dock-btn file-btn" title="Treo ảnh kỷ niệm của bạn lên cây thông 3D">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-        <span>Treo ảnh</span>
-        <input id="photo-upload" type="file" accept="image/*" multiple hidden />
-      </label>
-    </div>
+        <label class="dock-btn file-btn" title="Treo ảnh kỷ niệm của bạn lên cây thông 3D">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          <span>Treo ảnh</span>
+          <input id="photo-upload" type="file" accept="image/*" multiple hidden />
+        </label>
+      </div>
+    </nav>
 
-    <div class="dock-divider" aria-hidden="true"></div>
-
-    <!-- Đổi bảng màu sang trọng -->
-    <div class="theme-swatches" role="group" aria-label="Bảng màu ánh sáng">
+    <!-- Đổi bảng màu ánh sáng -->
+    <div id="theme-dock" class="theme-dock" role="group" aria-label="Bảng màu ánh sáng">
       <button class="swatch active" data-theme="gold" title="Vàng Kim & Ngọc Lục Bảo" aria-label="Màu vàng kim cổ điển" style="--sw1:#f5c55a;--sw2:#0f6b47;"></button>
       <button class="swatch" data-theme="aurora" title="Băng Tuyết & Cực Quang" aria-label="Màu băng tuyết cực quang" style="--sw1:#7dd3fc;--sw2:#818cf8;"></button>
       <button class="swatch" data-theme="rose" title="Hồng Champagne Lãng Mạn" aria-label="Màu hồng champagne" style="--sw1:#fda4af;--sw2:#fde68a;"></button>
       <button class="swatch" data-theme="crimson" title="Đỏ Nhung Giáng Sinh" aria-label="Màu đỏ nhung" style="--sw1:#f87171;--sw2:#fbbf24;"></button>
     </div>
-  </nav>
+  </div>
 
   <!-- Modal Thiệp Chúc Giáng Sinh -->
   <div id="wish-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wish-modal-title">
@@ -187,6 +187,7 @@
   <!-- Modal Tạo Link Cá Nhân Hóa Gửi Bạn Bè -->
   <div id="share-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
     <div class="modal-glass share-box">
+      <div class="sheet-handle" aria-hidden="true"></div>
       <button class="modal-close" data-close="share-modal" type="button" aria-label="Đóng">×</button>
       <p class="modal-eyebrow">CÁ NHÂN HÓA MÓN QUÀ</p>
       <h2 id="share-modal-title" class="modal-title">Tạo link gửi tặng bạn bè</h2>

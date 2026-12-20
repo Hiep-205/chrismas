@@ -155,10 +155,13 @@ export class ChristmasScene {
     this.controls.dampingFactor = 0.055;
     this.controls.enablePan = false;
     this.controls.minDistance = 11;
-    this.controls.maxDistance = 42;
+    this.controls.maxDistance = 48;
     this.controls.maxPolarAngle = Math.PI * 0.56;
     this.controls.minPolarAngle = Math.PI * 0.14;
     this.controls.target.set(0, 1.0, 0);
+
+    // Tự động điều chỉnh góc máy phù hợp màn hình dọc (điện thoại) hoặc ngang (máy tính)
+    this._applyResponsiveCamera(true);
 
     // Post-processing Bloom cân chỉnh sắc nét: chỉ làm bừng sáng các điểm nhấn lấp lánh
     this.composer = new EffectComposer(this.renderer);
@@ -1184,12 +1187,38 @@ export class ChristmasScene {
     return card.userData;
   }
 
+  _applyResponsiveCamera(resetPosition = false) {
+    const aspect = this.width / Math.max(1, this.height);
+    const isPortrait = aspect < 0.85;
+
+    // Trên điện thoại màn hình dọc: tăng nhẹ FOV & lùi camera ra để ôm trọn cây thông + Polaroid
+    this.camera.fov = isPortrait ? 54 : 46;
+    this.camera.aspect = aspect;
+    this.camera.updateProjectionMatrix();
+
+    this.controls.minDistance = isPortrait ? 15 : 11;
+    this.controls.maxDistance = isPortrait ? 54 : 42;
+
+    if (resetPosition) {
+      if (isPortrait) {
+        const zDist = Math.min(40, Math.max(30.5, 19.5 / Math.max(0.45, aspect)));
+        this.camera.position.set(0, 1.5, zDist);
+        this.controls.target.set(0, 0.55, 0);
+      } else {
+        this.camera.position.set(0, 2.0, 26.8);
+        this.controls.target.set(0, 1.0, 0);
+      }
+      this.controls.update();
+    }
+  }
+
   _bindEvents() {
     window.addEventListener('resize', () => {
+      const prevPortrait = this.width < this.height;
       this.width = window.innerWidth;
       this.height = window.innerHeight;
-      this.camera.aspect = this.width / this.height;
-      this.camera.updateProjectionMatrix();
+      const nowPortrait = this.width < this.height;
+      this._applyResponsiveCamera(prevPortrait !== nowPortrait);
       this.renderer.setSize(this.width, this.height);
       this.composer.setSize(this.width, this.height);
       const pr = Math.min(window.devicePixelRatio, 2);
@@ -1197,8 +1226,10 @@ export class ChristmasScene {
       this.ribbonMaterial.uniforms.uPixelRatio.value = pr;
     });
 
-    // Click lên Polaroid 3D để xem ảnh phóng to
+    // Click / chạm lên Polaroid 3D để xem ảnh phóng to + Chạm đúp bầu trời bắn pháo hoa (hỗ trợ cả mobile)
     let pointerDownPos = { x: 0, y: 0 };
+    let lastTapTime = 0;
+    let lastTapPos = { x: 0, y: 0 };
     const dom = this.renderer.domElement;
 
     dom.addEventListener('pointerdown', (e) => {
@@ -1207,7 +1238,7 @@ export class ChristmasScene {
 
     dom.addEventListener('pointerup', (e) => {
       const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (dist > 7) return; // Đang xoay camera, không phải click
+      if (dist > 10) return; // Đang kéo xoay camera, không phải chạm/click
 
       this.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       this.pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -1217,18 +1248,24 @@ export class ChristmasScene {
       if (hits.length > 0) {
         const data = hits[0].object.userData;
         this.onCardClick(data);
+        lastTapTime = 0;
+        return;
       }
-    });
 
-    // Double click bầu trời để bắn pháo hoa tại vị trí đó
-    dom.addEventListener('dblclick', (e) => {
-      this.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      this.pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-      this.raycaster.setFromCamera(this.pointer, this.camera);
-      const target = new THREE.Vector3();
-      this.raycaster.ray.at(18, target);
-      target.y = Math.max(target.y, 1.0);
-      this.launchFirework(target);
+      // Phát hiện chạm đúp (double-tap) trên điện thoại / chuột để bắn pháo hoa ngay tại điểm chạm
+      const now = performance.now();
+      const tapDist = Math.hypot(e.clientX - lastTapPos.x, e.clientY - lastTapPos.y);
+      if (now - lastTapTime < 340 && tapDist < 36) {
+        const target = new THREE.Vector3();
+        const depth = this.width < this.height ? 24 : 18;
+        this.raycaster.ray.at(depth, target);
+        target.y = Math.max(target.y, 1.0);
+        this.launchFirework(target);
+        lastTapTime = 0;
+      } else {
+        lastTapTime = now;
+        lastTapPos = { x: e.clientX, y: e.clientY };
+      }
     });
   }
 

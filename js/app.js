@@ -41,7 +41,7 @@ const introOverlay = document.getElementById('intro-overlay');
 const introTitle = document.getElementById('intro-title');
 const introSubtitle = document.getElementById('intro-subtitle');
 const topBar = document.getElementById('top-bar');
-const bottomDock = document.getElementById('bottom-dock');
+const dockShell = document.getElementById('dock-shell');
 const recipientTag = document.getElementById('greeting-recipient-tag');
 const mainHeading = document.getElementById('main-heading');
 
@@ -179,7 +179,7 @@ function updateMusicUI(playing) {
 btnOpenGift.addEventListener('click', () => {
   introOverlay.classList.add('fade-out');
   topBar.classList.remove('ui-hidden');
-  bottomDock.classList.remove('ui-hidden');
+  dockShell.classList.remove('ui-hidden');
 
   audio.playSparkleChime();
   audio.start();
