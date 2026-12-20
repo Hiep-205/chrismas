@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Giáng Sinh An Lành — Cây Thông Noel 3D Tương Tác</title>
+  <meta name="description" content="Cây thông Noel 3D lấp lánh với hàng nghìn hạt ánh sáng, hiệu ứng biến hình ngân hà, pháo hoa, nhạc hộp Giáng sinh và thiệp chúc cá nhân hóa để gửi tặng bạn bè." />
+  <meta property="og:title" content="🎄 Món Quà Giáng Sinh Dành Riêng Cho Bạn" />
+  <meta property="og:description" content="Mở hộp quà để ngắm cây thông Noel 3D lấp lánh, thả pháo hoa và đọc lời chúc Giáng sinh nhé!" />
+  <meta name="theme-color" content="#060913" />
+
+  <!-- Fonts hỗ trợ tiếng Việt mượt mà, sang trọng -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Three.js ES Modules Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Vùng hiển thị WebGL 3D -->
+  <div id="canvas-container" aria-label="Cây thông Noel 3D tương tác"></div>
+
+  <!-- Màn hình mở quà (Intro Overlay) -->
+  <div id="intro-overlay" class="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="intro-snow-glow"></div>
+    <div class="intro-card">
+      <div class="intro-badge">SEASON'S GREETINGS • 2026</div>
+      <div class="intro-ornament" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="56" height="56" fill="none">
+          <path d="M32 4L37.5 22.5L56 28L37.5 33.5L32 52L26.5 33.5L8 28L26.5 22.5L32 4Z" stroke="url(#starGrad)" stroke-width="1.6" fill="url(#starFill)"/>
+          <circle cx="32" cy="28" r="4" fill="#fff7d6"/>
+          <defs>
+            <linearGradient id="starGrad" x1="8" y1="4" x2="56" y2="52" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#fff4c4"/>
+              <stop offset="0.5" stop-color="#eab354"/>
+              <stop offset="1" stop-color="#b87a24"/>
+            </linearGradient>
+            <radialGradient id="starFill" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(32 28) rotate(90) scale(24)">
+              <stop stop-color="#ffe799" stop-opacity="0.45"/>
+              <stop offset="1" stop-color="#eab354" stop-opacity="0.02"/>
+            </radialGradient>
+          </defs>
+        </svg>
+      </div>
+      <h1 id="intro-title" class="intro-title">Bạn có một món quà Giáng Sinh</h1>
+      <p id="intro-subtitle" class="intro-subtitle">Gửi tặng những người bạn tuyệt vời — chạm để thắp sáng cây thông 3D cùng giai điệu đêm đông.</p>
+      <button id="btn-open-gift" class="btn-primary-gold" type="button">
+        <span class="btn-glow"></span>
+        <span>Thắp sáng cây thông</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+      <p class="intro-hint">Kéo để xoay 360° • Nhấp đúp bầu trời để bắn pháo hoa • Hỗ trợ điều khiển cử chỉ tay</p>
+    </div>
+  </div>
+
+  <!-- Thanh tiêu đề nổi trên cùng -->
+  <header id="top-bar" class="top-bar ui-hidden">
+    <div class="title-block">
+      <span class="eyebrow-tag" id="greeting-recipient-tag">MERRY CHRISTMAS</span>
+      <h1 class="main-heading" id="main-heading">Giáng Sinh An Lành</h1>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-music" class="icon-pill" type="button" title="Bật / Tắt nhạc hộp Giáng sinh" aria-label="Bật hoặc tắt nhạc">
+        <svg id="icon-music-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <svg id="icon-music-off" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+        <span id="music-label" class="pill-text">Nhạc Noel</span>
+      </button>
+
+      <button id="btn-hand-track" class="icon-pill" type="button" title="Điều khiển cây thông bằng cử chỉ tay (AI Camera)" aria-label="Điều khiển cử chỉ tay">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+        <span class="pill-text">Cử chỉ tay</span>
+      </button>
+
+      <button id="btn-share-open" class="icon-pill accent-pill" type="button" title="Tạo link cá nhân hóa gửi tặng bạn bè" aria-label="Gửi tặng bạn bè">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        <span class="pill-text">Gửi bạn bè</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Khung nhỏ hiển thị Camera khi bật AI Hand Tracking -->
+  <div id="webcam-panel" class="webcam-panel hidden">
+    <div class="webcam-header">
+      <span class="webcam-dot"></span>
+      <span id="gesture-status">Đang khởi động AI...</span>
+      <button id="btn-close-cam" class="webcam-close" type="button" aria-label="Tắt camera">×</button>
+    </div>
+    <div class="webcam-video-wrap">
+      <video id="webcam-video" autoplay playsinline muted></video>
+      <canvas id="webcam-overlay"></canvas>
+    </div>
+    <div class="gesture-legend">
+      <span>✊ Cây thông</span>
+      <span>🖐 Ngân hà</span>
+      <span>✌️ Trái tim</span>
+      <span>👌 Xem thiệp</span>
+    </div>
+  </div>
+
+  <!-- Thông báo nổi ngắn gọn (Toast) -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Thanh điều khiển chính phía dưới (Bottom Dock) -->
+  <nav id="bottom-dock" class="bottom-dock ui-hidden" aria-label="Điều khiển hiệu ứng cây thông">
+    <!-- Chọn trạng thái biến hình (Morphing) -->
+    <div class="dock-group" role="group" aria-label="Hình dạng 3D">
+      <button class="dock-btn active" data-mode="tree" type="button" title="Hội tụ thành Cây thông Noel">
+        <span class="dock-dot"></span>
+        <span>Cây thông</span>
+      </button>
+      <button class="dock-btn" data-mode="galaxy" type="button" title="Bung tỏa thành Dải ngân hà">
+        <span class="dock-dot"></span>
+        <span>Ngân hà</span>
+      </button>
+      <button class="dock-btn" data-mode="heart" type="button" title="Biến hình thành Trái tim 3D">
+        <span class="dock-dot"></span>
+        <span>Trái tim</span>
+      </button>
+    </div>
+
+    <div class="dock-divider" aria-hidden="true"></div>
+
+    <!-- Hiệu ứng & tương tác -->
+    <div class="dock-group">
+      <button id="btn-firework" class="dock-btn" type="button" title="Bắn loạt pháo hoa rực rỡ">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+        <span>Pháo hoa</span>
+      </button>
+
+      <button id="btn-card-modal" class="dock-btn" type="button" title="Đọc thiệp chúc Giáng sinh">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        <span>Lời chúc</span>
+      </button>
+
+      <label class="dock-btn file-btn" title="Treo ảnh kỷ niệm của bạn lên cây thông 3D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+        <span>Treo ảnh</span>
+        <input id="photo-upload" type="file" accept="image/*" multiple hidden />
+      </label>
+    </div>
+
+    <div class="dock-divider" aria-hidden="true"></div>
+
+    <!-- Đổi bảng màu sang trọng -->
+    <div class="theme-swatches" role="group" aria-label="Bảng màu ánh sáng">
+      <button class="swatch active" data-theme="gold" title="Vàng Kim & Ngọc Lục Bảo" aria-label="Màu vàng kim cổ điển" style="--sw1:#f5c55a;--sw2:#0f6b47;"></button>
+      <button class="swatch" data-theme="aurora" title="Băng Tuyết & Cực Quang" aria-label="Màu băng tuyết cực quang" style="--sw1:#7dd3fc;--sw2:#818cf8;"></button>
+      <button class="swatch" data-theme="rose" title="Hồng Champagne Lãng Mạn" aria-label="Màu hồng champagne" style="--sw1:#fda4af;--sw2:#fde68a;"></button>
+      <button class="swatch" data-theme="crimson" title="Đỏ Nhung Giáng Sinh" aria-label="Màu đỏ nhung" style="--sw1:#f87171;--sw2:#fbbf24;"></button>
+    </div>
+  </nav>
+
+  <!-- Modal Thiệp Chúc Giáng Sinh -->
+  <div id="wish-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wish-modal-title">
+    <div class="modal-glass wish-card-box">
+      <button class="modal-close" data-close="wish-modal" type="button" aria-label="Đóng">×</button>
+      <div class="wish-ornament-line">
+        <span></span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+        <span></span>
+      </div>
+      <p class="wish-to" id="wish-card-to">Gửi những người bạn thân mến,</p>
+      <h2 id="wish-modal-title" class="wish-headline">Chúc Giáng Sinh An Lành</h2>
+      <p class="wish-body" id="wish-card-body">
+        Chúc bạn một mùa Giáng Sinh thật ấm áp, rực rỡ như ngàn vì sao trên cây thông này. Mong mọi điều bình an, niềm vui và những giấc mơ đẹp nhất sẽ mỉm cười với bạn trong năm mới sắp tới!
+      </p>
+      <p class="wish-from" id="wish-card-from">— Từ một người bạn luôn nhớ đến bạn ✨</p>
+      <div class="wish-actions">
+        <button id="btn-wish-firework" class="btn-secondary-gold" type="button">Bắn pháo hoa chúc mừng</button>
+        <button id="btn-wish-create-own" class="btn-ghost" type="button">Tạo thiệp gửi người khác</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tạo Link Cá Nhân Hóa Gửi Bạn Bè -->
+  <div id="share-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-glass share-box">
+      <button class="modal-close" data-close="share-modal" type="button" aria-label="Đóng">×</button>
+      <p class="modal-eyebrow">CÁ NHÂN HÓA MÓN QUÀ</p>
+      <h2 id="share-modal-title" class="modal-title">Tạo link gửi tặng bạn bè</h2>
+      <p class="modal-desc">Điền tên người nhận và lời chúc của riêng bạn. Khi bạn bè mở link, cây thông 3D cùng tấm thiệp mang tên họ sẽ hiện ra ngay!</p>
+
+      <form id="share-form" class="share-form">
+        <div class="form-row">
+          <label for="input-to">Gửi tới (tên bạn bè / biệt danh)</label>
+          <input id="input-to" type="text" maxlength="50" placeholder="VD: Hội bạn thân, Minh Anh..." />
+        </div>
+        <div class="form-row">
+          <label for="input-from">Người gửi (tên của bạn)</label>
+          <input id="input-from" type="text" maxlength="50" placeholder="VD: Hiệp" />
+        </div>
+        <div class="form-row">
+          <label for="input-msg">Lời chúc Giáng Sinh</label>
+          <textarea id="input-msg" rows="3" maxlength="320" placeholder="Viết lời chúc thật ấm áp..."></textarea>
+        </div>
+        <div class="form-row">
+          <label for="input-theme">Màu sắc cây thông khi mở link</label>
+          <select id="input-theme">
+            <option value="gold">Vàng Kim & Ngọc Lục Bảo (Cổ điển)</option>
+            <option value="aurora">Băng Tuyết & Cực Quang (Xanh tím)</option>
+            <option value="rose">Hồng Champagne (Lãng mạn)</option>
+            <option value="crimson">Đỏ Nhung Giáng Sinh (Ấm áp)</option>
+          </select>
+        </div>
+
+        <div class="share-link-result">
+          <input id="generated-link" type="text" readonly aria-label="Đường link chia sẻ" />
+          <button id="btn-copy-link" class="btn-primary-gold small" type="button">Sao chép link</button>
+        </div>
+
+        <div class="share-footer-actions">
+          <button id="btn-preview-wish" class="btn-ghost" type="button">Xem thử ngay</button>
+          <button id="btn-native-share" class="btn-secondary-gold hidden" type="button">Chia sẻ nhanh</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal xem phóng to ảnh kỷ niệm khi bấm vào Polaroid 3D -->
+  <div id="photo-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-glass photo-lightbox">
+      <button class="modal-close" data-close="photo-modal" type="button" aria-label="Đóng">×</button>
+      <img id="lightbox-img" src="" alt="Kỷ niệm Giáng Sinh" />
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
