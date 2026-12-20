@@ -69,6 +69,46 @@ const lightboxCaption = document.getElementById('lightbox-caption');
 const wishCardTo = document.getElementById('wish-card-to');
 const wishCardBody = document.getElementById('wish-card-body');
 const wishCardFrom = document.getElementById('wish-card-from');
+const wishGestureHint = document.getElementById('wish-gesture-hint');
+
+// Quản lý đóng/mở modal có hiệu ứng phóng to dần lên & thu nhỏ dần êm ái
+const modalCloseTimers = new WeakMap();
+let wishOpenedByGesture = false;
+
+function openModal(el) {
+  if (!el) return;
+  const pending = modalCloseTimers.get(el);
+  if (pending) {
+    clearTimeout(pending);
+    modalCloseTimers.delete(el);
+  }
+  el.classList.remove('hidden', 'is-closing');
+  // Force reflow để CSS transition phóng to dần từ scale nhỏ luôn chạy mượt
+  void el.offsetWidth;
+  requestAnimationFrame(() => {
+    el.classList.add('is-open');
+  });
+}
+
+function closeModal(el) {
+  if (!el || el.classList.contains('hidden')) return;
+  el.classList.remove('is-open');
+  el.classList.add('is-closing');
+
+  const pending = modalCloseTimers.get(el);
+  if (pending) clearTimeout(pending);
+
+  const timer = setTimeout(() => {
+    el.classList.add('hidden');
+    el.classList.remove('is-closing');
+    if (el === wishModal) {
+      wishOpenedByGesture = false;
+      wishGestureHint?.classList.add('hidden');
+    }
+    modalCloseTimers.delete(el);
+  }, 440);
+  modalCloseTimers.set(el, timer);
+}
 
 const inputTo = document.getElementById('input-to');
 const inputFrom = document.getElementById('input-from');
@@ -103,7 +143,7 @@ const scene = new ChristmasScene(document.getElementById('canvas-container'), {
   onCardClick: (card) => {
     lightboxImg.src = card.dataUrl;
     lightboxCaption.textContent = card.caption || 'Kỷ niệm Giáng Sinh';
-    photoModal.classList.remove('hidden');
+    openModal(photoModal);
     audio.playSparkleChime();
   },
   onFireworkBurst: () => {
@@ -150,7 +190,9 @@ btnOpenGift.addEventListener('click', () => {
 
   if (giftData.hasCustom) {
     setTimeout(() => {
-      wishModal.classList.remove('hidden');
+      wishOpenedByGesture = false;
+      wishGestureHint?.classList.add('hidden');
+      openModal(wishModal);
     }, 1450);
   } else {
     showToast('✨ Kéo để xoay 360° • Nhấp đúp bầu trời để bắn pháo hoa!', 3600);
@@ -206,18 +248,20 @@ photoUpload.addEventListener('change', (e) => {
 
 // 7. Modal Thiệp Chúc
 btnCardModal.addEventListener('click', () => {
-  wishModal.classList.remove('hidden');
+  wishOpenedByGesture = false;
+  wishGestureHint?.classList.add('hidden');
+  openModal(wishModal);
   audio.playSparkleChime();
 });
 
 document.getElementById('btn-wish-firework').addEventListener('click', () => {
-  wishModal.classList.add('hidden');
+  closeModal(wishModal);
   scene.launchFireworkSalvo(6);
 });
 
 document.getElementById('btn-wish-create-own').addEventListener('click', () => {
-  wishModal.classList.add('hidden');
-  openShareModal();
+  closeModal(wishModal);
+  setTimeout(openShareModal, 220);
 });
 
 // 8. Modal Tạo Link Cá Nhân Hóa Gửi Bạn Bè
@@ -248,7 +292,7 @@ function openShareModal() {
   if (!inputMsg.value) inputMsg.value = giftData.msg;
   inputTheme.value = scene.themeKey;
   updateGeneratedLink();
-  shareModal.classList.remove('hidden');
+  openModal(shareModal);
 
   if (navigator.share) {
     btnNativeShare.classList.remove('hidden');
@@ -284,8 +328,12 @@ btnPreviewWish.addEventListener('click', () => {
   };
   applyGiftText(custom);
   setActiveThemeUI(custom.theme);
-  shareModal.classList.add('hidden');
-  wishModal.classList.remove('hidden');
+  closeModal(shareModal);
+  setTimeout(() => {
+    wishOpenedByGesture = false;
+    wishGestureHint?.classList.add('hidden');
+    openModal(wishModal);
+  }, 240);
   scene.launchFireworkSalvo(3);
 });
 
@@ -318,14 +366,17 @@ const handController = new HandGestureController({
       setActiveModeUI('heart');
       scene.launchFireworkSalvo(4);
       audio.playSparkleChime();
-    } else if (gesture === 'pinch') {
-      const card = scene.getRandomCard();
-      if (card) {
-        lightboxImg.src = card.dataUrl;
-        lightboxCaption.textContent = card.caption;
-        photoModal.classList.remove('hidden');
-        audio.playSparkleChime();
-      }
+    }
+  },
+  onPinchChange: (isPinching) => {
+    if (isPinching) {
+      wishOpenedByGesture = true;
+      wishGestureHint?.classList.remove('hidden');
+      openModal(wishModal);
+      scene.pulseEffect();
+      audio.playSparkleChime();
+    } else if (wishOpenedByGesture) {
+      closeModal(wishModal);
     }
   },
   onHandMove: (active, nx, ny) => {
@@ -368,20 +419,20 @@ btnCloseCam.addEventListener('click', () => {
 document.querySelectorAll('[data-close]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const id = btn.dataset.close;
-    document.getElementById(id)?.classList.add('hidden');
+    closeModal(document.getElementById(id));
   });
 });
 
 [wishModal, shareModal, photoModal].forEach((backdrop) => {
   backdrop.addEventListener('click', (e) => {
-    if (e.target === backdrop) backdrop.classList.add('hidden');
+    if (e.target === backdrop) closeModal(backdrop);
   });
 });
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    wishModal.classList.add('hidden');
-    shareModal.classList.add('hidden');
-    photoModal.classList.add('hidden');
+    closeModal(wishModal);
+    closeModal(shareModal);
+    closeModal(photoModal);
   }
 });

@@ -101,7 +101,7 @@ export class ChristmasScene {
     this.mixTargets = { galaxy: 0, heart: 0 };
     this.mixCurrent = { galaxy: 0, heart: 0 };
 
-    this.handInfluence = { active: false, rotX: 0, rotY: 0 };
+    this.handInfluence = { active: false, rotX: 0, rotY: 0, baseRotY: 0, startX: 0.5, startY: 0.5 };
     this.clock = new THREE.Clock();
     this.elapsed = 0;
 
@@ -1164,11 +1164,17 @@ export class ChristmasScene {
     this.pulseEffect();
   }
 
-  setHandRotation(active, normX = 0, normY = 0) {
+  setHandRotation(active, normX = 0.5, normY = 0.5) {
+    if (active && !this.handInfluence.active) {
+      // Neo theo góc xoay hiện tại khi vừa đưa tay vào -> không bị xoay giật đột ngột
+      this.handInfluence.baseRotY = this.rootGroup.rotation.y;
+      this.handInfluence.startX = normX;
+      this.handInfluence.startY = normY;
+    }
     this.handInfluence.active = active;
     if (active) {
-      this.handInfluence.rotY = (normX - 0.5) * 2.4;
-      this.handInfluence.rotX = (normY - 0.5) * 0.7;
+      this.handInfluence.rotY = this.handInfluence.baseRotY + (normX - this.handInfluence.startX) * Math.PI * 2.8;
+      this.handInfluence.rotX = THREE.MathUtils.clamp((normY - this.handInfluence.startY) * 1.15, -0.55, 0.55);
     }
   }
 
@@ -1254,14 +1260,15 @@ export class ChristmasScene {
 
     this.bgStars.material.uniforms.uTime.value = this.elapsed;
 
-    // 3. Xoay cụm cây thông (tự xoay dịu hoặc theo cử chỉ tay AI)
+    // 3. Xoay cụm cây thông (tự xoay dịu hoặc bám tức thì & chính xác theo cử chỉ tay AI)
     if (this.handInfluence.active) {
-      this.rootGroup.rotation.y += (this.handInfluence.rotY - this.rootGroup.rotation.y) * Math.min(1, dt * 4.5);
-      this.rootGroup.rotation.x += (this.handInfluence.rotX - this.rootGroup.rotation.x) * Math.min(1, dt * 4.5);
+      const follow = 1 - Math.exp(-13.5 * dt);
+      this.rootGroup.rotation.y += (this.handInfluence.rotY - this.rootGroup.rotation.y) * follow;
+      this.rootGroup.rotation.x += (this.handInfluence.rotX - this.rootGroup.rotation.x) * follow;
     } else {
       const baseSpeed = this.mode === 'galaxy' ? 0.12 : 0.22;
       this.rootGroup.rotation.y += dt * baseSpeed;
-      this.rootGroup.rotation.x += (0 - this.rootGroup.rotation.x) * Math.min(1, dt * 3.0);
+      this.rootGroup.rotation.x += (0 - this.rootGroup.rotation.x) * (1 - Math.exp(-4.0 * dt));
     }
 
     // 4. Đèn động quay nhẹ quanh cây

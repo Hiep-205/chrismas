@@ -13,7 +13,7 @@ Dự án web tương tác 3D bắt trọn **trend tạo cây thông Noel bằng 
   - ✊ Nắm tay: Gom hạt thành Cây thông Noel
   - 🖐 Xòe tay: Bung thành Dải ngân hà & xoay 3D theo chuyển động tay
   - ✌️ Chữ V: Biến hình Trái tim 3D + bắn pháo hoa
-  - 👌 Chụm ngón: Mở xem thiệp / ảnh kỷ niệm
+  - 👌 Giữ chụm ngón: Phóng to dần thiệp lời chúc (thả tay ra tự động thu nhỏ & tắt)
 - **Treo ảnh kỷ niệm Polaroid 3D**: Bấm nút **Treo ảnh** để gắn ảnh của bạn và bạn bè quay quanh cây thông.
 - **Pháo hoa 3D & Tuyết rơi đa chiều**: Bấm nút Pháo hoa hoặc nhấp đúp vào bầu trời đêm để bắn pháo hoa tại chỗ.
 - **Hộp nhạc Giáng Sinh tích hợp sẵn (Web Audio API)**: Tự động chơi giai điệu *We Wish You a Merry Christmas* & *Jingle Bells* bằng âm sắc chuông pha lê êm dịu.

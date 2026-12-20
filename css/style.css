@@ -519,12 +519,16 @@ body {
   background: rgba(3, 6, 15, 0.72);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  animation: fadeIn 220ms ease;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 420ms ease, visibility 420ms ease;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.modal-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .modal-glass {
@@ -539,6 +543,63 @@ body {
   border: 1px solid var(--glass-border-strong);
   box-shadow: 0 32px 84px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 246, 214, 0.14);
   user-select: text;
+  transform: scale(0.9) translateY(16px);
+  opacity: 0;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 360ms ease,
+    filter 420ms ease;
+}
+
+.modal-backdrop.is-open .modal-glass {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+/* Hiệu ứng phóng to dần lên mượt mà và thu nhỏ dần khi đóng cho Thiệp Lời Chúc */
+#wish-modal .wish-card-box,
+#photo-modal .photo-lightbox {
+  transform: scale(0.16) translateY(42px);
+  opacity: 0;
+  filter: blur(10px);
+  box-shadow:
+    0 10px 36px rgba(243, 208, 120, 0.08),
+    inset 0 1px 0 rgba(255, 246, 214, 0.14);
+  transition:
+    transform 920ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 620ms ease,
+    filter 760ms ease,
+    box-shadow 920ms ease;
+}
+
+#wish-modal.is-open .wish-card-box,
+#photo-modal.is-open .photo-lightbox {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+  filter: blur(0px);
+  box-shadow:
+    0 32px 92px rgba(0, 0, 0, 0.74),
+    0 0 60px rgba(243, 208, 120, 0.22),
+    inset 0 1px 0 rgba(255, 246, 214, 0.22);
+}
+
+/* Khi thả cử chỉ tay -> thu nhỏ dần êm ái nhanh hơn một chút cho cảm giác phản hồi tức thì */
+#wish-modal.is-closing .wish-card-box,
+#photo-modal.is-closing .photo-lightbox {
+  transform: scale(0.2) translateY(32px);
+  opacity: 0;
+  filter: blur(8px);
+  transition:
+    transform 420ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 340ms ease,
+    filter 380ms ease;
+}
+
+.wish-gesture-hint {
+  margin: -10px 0 20px;
+  font-size: 12px;
+  color: rgba(243, 208, 120, 0.84);
+  letter-spacing: 0.02em;
 }
 
 .modal-close {
